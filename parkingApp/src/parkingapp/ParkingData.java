@@ -162,6 +162,23 @@ class CustomDoublyLinkedList {
         return null;
     }
 
+    public Vehicle findBySpot(String spotId) {
+        if (head == null || spotId == null || spotId.trim().isEmpty()) {
+            return null;
+        }
+
+        String cleanSpot = spotId.trim();
+        Node current = head;
+        while (current != null) {
+            if (current.data != null && current.data.getSpotId() != null
+                    && current.data.getSpotId().equalsIgnoreCase(cleanSpot)) {
+                return current.data;
+            }
+            current = current.next;
+        }
+        return null;
+    }
+
     public Vehicle search(String query) {
         if (head == null || query == null || query.trim().isEmpty()) {
             return null;
