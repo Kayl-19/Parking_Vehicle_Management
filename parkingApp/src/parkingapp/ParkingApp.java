@@ -341,7 +341,13 @@ public class ParkingApp extends javax.swing.JFrame {
         return TABLE_TIME_FORMAT.format(Instant.ofEpochMilli(millis));
     }
 
+    private void updateSlotTitle() {
+        setTitle("Parking Vehicle Management System - Slots used: "
+                + parkingList.getSize() + "/" + ParkingLot.MAX_SLOTS);
+    }
+
     private void refreshTableData(Vehicle[] vehicles) {
+        updateSlotTitle();
         tableModel.setRowCount(0);
         for (Vehicle v : vehicles) {
             tableModel.addRow(new Object[]{
