@@ -230,3 +230,11 @@ class ParkingFee {
         return (minutes / 60) + " h " + (minutes % 60) + " min";
     }
 }
+
+class ParkingLot {
+    public static final int MAX_SLOTS = 10;
+
+    public static boolean isFull(int parkedCount) {
+        return parkedCount >= MAX_SLOTS;
+    }
+}
