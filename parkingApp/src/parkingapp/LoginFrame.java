@@ -20,10 +20,18 @@ public class LoginFrame extends javax.swing.JFrame {
         }
     }
 
-    // Filled in with the next commit: opens the main window.
+    // Opens the main window and closes the login window.
     private void loginSucceeded(String username) {
-        lblMessage.setForeground(new java.awt.Color(0, 128, 0));
-        lblMessage.setText("Welcome, " + username + "!");
+        String name = username;
+        try {
+            name = users.savedName(username);
+        } catch (java.io.IOException ex) {
+            // keep the name as typed
+        }
+        ParkingApp app = new ParkingApp();
+        app.setLoggedInUser(name);
+        app.setVisible(true);
+        dispose();
     }
 
     private void showError(String text) {

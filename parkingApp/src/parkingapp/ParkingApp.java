@@ -65,6 +65,11 @@ public class ParkingApp extends javax.swing.JFrame {
         }
     }
 
+    public void setLoggedInUser(String username) {
+        lblStatus.setText(" Status: Logged in as " + username);
+        lblStatus.setForeground(new Color(0, 128, 0));
+    }
+
     // Backdates a sample vehicle so the fee is easy to see when it exits.
     private Vehicle sampleVehicle(Vehicle vehicle, int minutesAgo) {
         vehicle.setEntryTime(System.currentTimeMillis() - minutesAgo * 60000L);
@@ -560,7 +565,7 @@ public class ParkingApp extends javax.swing.JFrame {
     public static void main(String[] args) {
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new ParkingApp().setVisible(true);
+                new LoginFrame().setVisible(true);
             }
         });
     }
