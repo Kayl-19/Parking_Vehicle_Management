@@ -11,6 +11,8 @@ A Java desktop application for managing parked vehicles, built as a NetBeans pro
 ## Project layout
 
 - `parkingApp/src/parkingapp/ParkingData.java`: vehicle classes, the linked list, fees, the slot limit and CSV storage
+- `parkingApp/src/parkingapp/UserAccounts.java`: login accounts with salted SHA-256 password hashes
+- `parkingApp/src/parkingapp/LoginFrame.java` and `.form`: the login window (editable in NetBeans Design view)
 
 ## Checking the linked list
 
@@ -44,9 +46,28 @@ java -cp out parkingapp.StorageCheck
 - A spot that is already taken cannot be given to another vehicle.
 - Data is saved to `parking_data.csv` (in the folder the program is started from) after every register and exit, and loaded again on the next start. Delete that file to go back to the sample vehicles.
 
+## Login
+
+The program starts at a login window. The first time it runs it creates `users.csv` with one account:
+
+| Username | Password |
+| --- | --- |
+| `admin` | `admin123` |
+
+- Passwords are stored as salted SHA-256 hashes, never as plain text.
+- After 3 wrong passwords the form is locked for 30 seconds.
+- The Show password box reveals what you typed. The username is not case sensitive, the password is.
+- To add another account, call `UserAccounts.addUser(name, password)` (an account screen can be added later). Delete `users.csv` to reset to the default admin.
+- The accounts have their own check:
+
+```
+javac -d out parkingApp/src/parkingapp/UserAccounts.java parkingApp/test/parkingapp/AuthCheck.java
+java -cp out parkingapp.AuthCheck
+```
+
 ## Running
 
-Open the `parkingApp` folder as a project in NetBeans and run it. The main class is `parkingapp.ParkingApp`.
+Open the `parkingApp` folder as a project in NetBeans and run it. The main class is `parkingapp.ParkingApp`, which opens the login window first.
 
 ## Parking fees
 
