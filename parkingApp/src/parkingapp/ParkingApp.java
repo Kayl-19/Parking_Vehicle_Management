@@ -374,6 +374,13 @@ public class ParkingApp extends javax.swing.JFrame {
             return;
         }
 
+        if (ParkingLot.isFull(parkingList.getSize())) {
+            JOptionPane.showMessageDialog(this, "The parking lot is full (" + ParkingLot.MAX_SLOTS
+                    + " slots). A vehicle must exit before another can park.",
+                    "Parking Full", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         if (parkingList.findByPlate(plate) != null) {
             JOptionPane.showMessageDialog(this, "Plate Number " + plate + " is already parked.",
                     "Duplicate Plate", JOptionPane.ERROR_MESSAGE);
