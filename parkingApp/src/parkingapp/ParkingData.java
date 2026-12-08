@@ -255,3 +255,104 @@ class ParkingLot {
         return parkedCount >= MAX_SLOTS;
     }
 }
+
+class ParkingStorage {
+
+    private static final String HEADER = "type,plate,owner,spot,notes,entry,exit,fee";
+
+    // Wraps a field in quotes when it contains a comma, a quote or a line break.
+    private static String esc(String value) {
+        String v = value == null ? "" : value;
+        if (v.contains(",") || v.contains("\"") || v.contains("\n") || v.contains("\r")) {
+            return "\"" + v.replace("\"", "\"\"") + "\"";
+        }
+        return v;
+    }
+
+    private static java.util.List<String> splitLine(String line) {
+        java.util.List<String> parts = new java.util.ArrayList<String>();
+        StringBuilder cur = new StringBuilder();
+        boolean quoted = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (quoted) {
+                if (c == '"' && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                    cur.append('"');
+                    i++;
+                } else if (c == '"') {
+                    quoted = false;
+                } else {
+                    cur.append(c);
+                }
+            } else if (c == '"') {
+                quoted = true;
+            } else if (c == ',') {
+                parts.add(cur.toString());
+                cur.setLength(0);
+            } else {
+                cur.append(c);
+            }
+        }
+        parts.add(cur.toString());
+        return parts;
+    }
+
+    private static void writeRows(java.io.PrintWriter out, Vehicle[] vehicles) {
+        for (Vehicle v : vehicles) {
+            out.println(esc(v.getVehicleType()) + "," + esc(v.getPlateNumber()) + "," + esc(v.getOwnerName())
+                    + "," + esc(v.getSpotId()) + "," + esc(v.getNotes()) + "," + v.getEntryTime()
+                    + "," + v.getExitTime() + "," + v.getFee());
+        }
+    }
+
+    // Writes parked vehicles first, then the exit history, into one CSV file.
+    public static void save(java.io.File file, Vehicle[] parked, Vehicle[] exited) throws java.io.IOException {
+        java.io.PrintWriter out = new java.io.PrintWriter(
+                new java.io.OutputStreamWriter(new java.io.FileOutputStream(file), "UTF-8"));
+        try {
+            out.println(HEADER);
+            writeRows(out, parked);
+            writeRows(out, exited);
+        } finally {
+            out.close();
+        }
+    }
+
+    // Reads the file back. A row with an exit time goes to the history list.
+    public static void load(java.io.File file, CustomDoublyLinkedList parked, CustomDoublyLinkedList exited)
+            throws java.io.IOException {
+        java.io.BufferedReader in = new java.io.BufferedReader(
+                new java.io.InputStreamReader(new java.io.FileInputStream(file), "UTF-8"));
+        try {
+            String line = in.readLine();
+            while ((line = in.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+                java.util.List<String> f = splitLine(line);
+                if (f.size() < 8) {
+                    continue;
+                }
+                String type = f.get(0);
+                Vehicle v;
+                if ("Car".equals(type)) {
+                    v = new Car(f.get(1), f.get(2), f.get(3), f.get(4));
+                } else if ("Motorcycle".equals(type)) {
+                    v = new Motorcycle(f.get(1), f.get(2), f.get(3), f.get(4));
+                } else {
+                    v = new CustomVehicle(f.get(1), f.get(2), f.get(3), type, f.get(4));
+                }
+                v.setEntryTime(Long.parseLong(f.get(5)));
+                long exitTime = Long.parseLong(f.get(6));
+                if (exitTime != 0) {
+                    v.recordExit(exitTime, Double.parseDouble(f.get(7)));
+                    exited.add(v);
+                } else {
+                    parked.add(v);
+                }
+            }
+        } finally {
+            in.close();
+        }
+    }
+}
