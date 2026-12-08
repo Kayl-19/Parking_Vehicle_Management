@@ -98,6 +98,7 @@ public class LoginFrame extends javax.swing.JFrame {
         lblTitle.setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 10, 10, 10));
         getContentPane().add(lblTitle, java.awt.BorderLayout.NORTH);
 
+        loginPanel.setPreferredSize(new java.awt.Dimension(400, 150));
         loginPanel.setLayout(new java.awt.GridLayout(4, 1, 0, 5));
 
         rowUser.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 10, 5));
