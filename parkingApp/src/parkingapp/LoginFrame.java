@@ -2,12 +2,63 @@ package parkingapp;
 
 public class LoginFrame extends javax.swing.JFrame {
 
+    private static final int MAX_ATTEMPTS = 3;
+    private static final int LOCK_SECONDS = 30;
+
     private char defaultEcho;
+    private int failedAttempts = 0;
+    private final UserAccounts users = new UserAccounts(new java.io.File("users.csv"));
 
     public LoginFrame() {
         initComponents();
         defaultEcho = txtPass.getEchoChar();
         setLocationRelativeTo(null);
+        try {
+            users.ensureDefaultAdmin();
+        } catch (java.io.IOException ex) {
+            lblMessage.setText("Could not read users.csv: " + ex.getMessage());
+        }
+    }
+
+    // Filled in with the next commit: opens the main window.
+    private void loginSucceeded(String username) {
+        lblMessage.setForeground(new java.awt.Color(0, 128, 0));
+        lblMessage.setText("Welcome, " + username + "!");
+    }
+
+    private void showError(String text) {
+        lblMessage.setForeground(java.awt.Color.RED);
+        lblMessage.setText(text);
+    }
+
+    // Disables the form for a short time after too many wrong passwords.
+    private void lockForm() {
+        setFormEnabled(false);
+        final int[] left = {LOCK_SECONDS};
+        showError("Too many attempts. Try again in " + left[0] + " seconds.");
+        final javax.swing.Timer timer = new javax.swing.Timer(1000, null);
+        timer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                left[0]--;
+                if (left[0] <= 0) {
+                    timer.stop();
+                    failedAttempts = 0;
+                    setFormEnabled(true);
+                    lblMessage.setForeground(java.awt.Color.BLACK);
+                    lblMessage.setText("Enter your username and password.");
+                } else {
+                    showError("Too many attempts. Try again in " + left[0] + " seconds.");
+                }
+            }
+        });
+        timer.start();
+    }
+
+    private void setFormEnabled(boolean enabled) {
+        txtUser.setEnabled(enabled);
+        txtPass.setEnabled(enabled);
+        chkShow.setEnabled(enabled);
+        btnLogin.setEnabled(enabled);
     }
 
     @SuppressWarnings("unchecked")
@@ -128,7 +179,37 @@ public class LoginFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_chkShowActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-        // The real check is added in the next commit.
+        String username = txtUser.getText().trim();
+        char[] password = txtPass.getPassword();
+
+        if (username.isEmpty() || password.length == 0) {
+            showError("Enter both a username and a password.");
+            return;
+        }
+
+        boolean ok;
+        try {
+            ok = users.authenticate(username, password);
+        } catch (java.io.IOException ex) {
+            showError("Could not read users.csv: " + ex.getMessage());
+            return;
+        } finally {
+            java.util.Arrays.fill(password, '\0');
+        }
+
+        if (ok) {
+            loginSucceeded(username);
+            return;
+        }
+
+        failedAttempts++;
+        txtPass.setText("");
+        if (failedAttempts >= MAX_ATTEMPTS) {
+            lockForm();
+        } else {
+            showError("Wrong username or password. Attempts left: " + (MAX_ATTEMPTS - failedAttempts));
+            txtPass.requestFocusInWindow();
+        }
     }//GEN-LAST:event_btnLoginActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
