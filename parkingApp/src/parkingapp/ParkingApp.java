@@ -387,6 +387,14 @@ public class ParkingApp extends javax.swing.JFrame {
             return;
         }
 
+        Vehicle spotOwner = parkingList.findBySpot(spot);
+        if (spotOwner != null) {
+            JOptionPane.showMessageDialog(this, "Spot " + spot + " is already taken by "
+                    + spotOwner.getPlateNumber() + ".",
+                    "Spot Occupied", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
         if (notes.isEmpty()) {
             notes = "N/A";
         }
