@@ -10,7 +10,7 @@ A Java desktop application for managing parked vehicles, built as a NetBeans pro
 
 ## Project layout
 
-- `parkingApp/src/parkingapp/ParkingData.java`: vehicle classes and the linked list
+- `parkingApp/src/parkingapp/ParkingData.java`: vehicle classes, the linked list, fees, the slot limit and CSV storage
 
 ## Checking the linked list
 
@@ -19,6 +19,13 @@ The linked list can be tested without the GUI:
 ```
 javac -d out parkingApp/src/parkingapp/ParkingData.java parkingApp/test/parkingapp/LinkedListCheck.java
 java -cp out parkingapp.LinkedListCheck
+```
+
+Storage, the slot limit and the spot search have their own check:
+
+```
+javac -d out parkingApp/src/parkingapp/ParkingData.java parkingApp/test/parkingapp/StorageCheck.java
+java -cp out parkingapp.StorageCheck
 ```
 
 ## IT24: GUI
@@ -32,6 +39,10 @@ java -cp out parkingapp.LinkedListCheck
 - Each parked vehicle shows its entry time in the table. Registering a plate that is already parked is rejected.
 - Add new vehicle types at runtime from the type combo box or the Manage/Add button.
 - Required fields and invalid choices show validation dialogs, and the status label reports the last action.
+
+- The lot holds 10 vehicles. Registering when it is full is refused, and the window title shows the slots used, for example `Slots used: 3/10`.
+- A spot that is already taken cannot be given to another vehicle.
+- Data is saved to `parking_data.csv` (in the folder the program is started from) after every register and exit, and loaded again on the next start. Delete that file to go back to the sample vehicles.
 
 ## Running
 
