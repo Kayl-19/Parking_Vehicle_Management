@@ -29,40 +29,11 @@ public class ParkingApp extends javax.swing.JFrame {
         typeModel = (DefaultComboBoxModel<String>) cbType.getModel();
         setLocationRelativeTo(null);
 
-        if (!loadSavedData()) {
-            parkingList.add(sampleVehicle(new Car("ABC-1234", "John Doe", "A-01", "Sedan - Blue"), 150));
-            parkingList.add(sampleVehicle(new Motorcycle("XYZ-9876", "Jane Smith", "B-12", "150cc Helmet Included"), 45));
-            parkingList.add(sampleVehicle(new CustomVehicle("TRK-5555", "Mark Wilson", "C-09", "Truck", "Heavy Duty"), 200));
-        }
+        parkingList.add(sampleVehicle(new Car("ABC-1234", "John Doe", "A-01", "Sedan - Blue"), 150));
+        parkingList.add(sampleVehicle(new Motorcycle("XYZ-9876", "Jane Smith", "B-12", "150cc Helmet Included"), 45));
+        parkingList.add(sampleVehicle(new CustomVehicle("TRK-5555", "Mark Wilson", "C-09", "Truck", "Heavy Duty"), 200));
 
         refreshTableData(parkingList.toArray());
-    }
-
-    // Data file sits in the folder the program is started from.
-    private static final java.io.File DATA_FILE = new java.io.File("parking_data.csv");
-
-    private boolean loadSavedData() {
-        if (!DATA_FILE.exists()) {
-            return false;
-        }
-        try {
-            ParkingStorage.load(DATA_FILE, parkingList, exitHistory);
-            return true;
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Could not read " + DATA_FILE.getName()
-                    + ". Starting with sample data.\n" + ex.getMessage(),
-                    "Load Error", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-    }
-
-    private void saveData() {
-        try {
-            ParkingStorage.save(DATA_FILE, parkingList.toArray(), exitHistory.toArray());
-        } catch (java.io.IOException ex) {
-            JOptionPane.showMessageDialog(this, "Could not save " + DATA_FILE.getName() + ".\n" + ex.getMessage(),
-                    "Save Error", JOptionPane.ERROR_MESSAGE);
-        }
     }
 
     public void setLoggedInUser(String username) {
@@ -375,13 +346,7 @@ public class ParkingApp extends javax.swing.JFrame {
         return TABLE_TIME_FORMAT.format(Instant.ofEpochMilli(millis));
     }
 
-    private void updateSlotTitle() {
-        setTitle("Parking Vehicle Management System - Slots used: "
-                + parkingList.getSize() + "/" + ParkingLot.MAX_SLOTS);
-    }
-
     private void refreshTableData(Vehicle[] vehicles) {
-        updateSlotTitle();
         tableModel.setRowCount(0);
         for (Vehicle v : vehicles) {
             tableModel.addRow(new Object[]{
@@ -414,24 +379,9 @@ public class ParkingApp extends javax.swing.JFrame {
             return;
         }
 
-        if (ParkingLot.isFull(parkingList.getSize())) {
-            JOptionPane.showMessageDialog(this, "The parking lot is full (" + ParkingLot.MAX_SLOTS
-                    + " slots). A vehicle must exit before another can park.",
-                    "Parking Full", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
         if (parkingList.findByPlate(plate) != null) {
             JOptionPane.showMessageDialog(this, "Plate Number " + plate + " is already parked.",
                     "Duplicate Plate", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        Vehicle spotOwner = parkingList.findBySpot(spot);
-        if (spotOwner != null) {
-            JOptionPane.showMessageDialog(this, "Spot " + spot + " is already taken by "
-                    + spotOwner.getPlateNumber() + ".",
-                    "Spot Occupied", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -447,7 +397,6 @@ public class ParkingApp extends javax.swing.JFrame {
             parkingList.add(new CustomVehicle(plate, owner, spot, selectedType, notes));
         }
 
-        saveData();
         refreshTableData(parkingList.toArray());
         clearInputs();
         lblStatus.setText(" Status: Parked " + selectedType + " (" + plate + ")");
@@ -482,7 +431,6 @@ public class ParkingApp extends javax.swing.JFrame {
         vehicle.recordExit(exitTime, fee);
         parkingList.removeByPlate(vehicle.getPlateNumber());
         exitHistory.add(vehicle);
-        saveData();
 
         refreshTableData(parkingList.toArray());
         clearInputs();
