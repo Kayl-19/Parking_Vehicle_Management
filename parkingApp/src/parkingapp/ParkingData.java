@@ -230,3 +230,56 @@ class ParkingFee {
         return (minutes / 60) + " h " + (minutes % 60) + " min";
     }
 }
+
+// Insertion sort written by hand (no Collections.sort). It is stable: vehicles
+// with equal keys stay in the order they were parked.
+class VehicleSorter {
+    public static final String PLATE = "Plate Number";
+    public static final String OWNER = "Owner";
+    public static final String SPOT = "Spot";
+    public static final String TYPE = "Type";
+    public static final String ENTRY = "Entry Time";
+
+    private static int compare(Vehicle a, Vehicle b, String field) {
+        if (ENTRY.equals(field)) {
+            return Long.compare(a.getEntryTime(), b.getEntryTime());
+        }
+        String x = keyOf(a, field);
+        String y = keyOf(b, field);
+        return x.compareToIgnoreCase(y);
+    }
+
+    private static String keyOf(Vehicle v, String field) {
+        String key;
+        if (OWNER.equals(field)) {
+            key = v.getOwnerName();
+        } else if (SPOT.equals(field)) {
+            key = v.getSpotId();
+        } else if (TYPE.equals(field)) {
+            key = v.getVehicleType();
+        } else {
+            key = v.getPlateNumber();
+        }
+        return key == null ? "" : key;
+    }
+
+    // Returns a new sorted array; the original array and the list are untouched.
+    public static Vehicle[] insertionSort(Vehicle[] vehicles, String field, boolean ascending) {
+        Vehicle[] a = vehicles.clone();
+        for (int i = 1; i < a.length; i++) {
+            Vehicle current = a[i];
+            int j = i - 1;
+            while (j >= 0 && outOfOrder(a[j], current, field, ascending)) {
+                a[j + 1] = a[j];
+                j--;
+            }
+            a[j + 1] = current;
+        }
+        return a;
+    }
+
+    private static boolean outOfOrder(Vehicle left, Vehicle right, String field, boolean ascending) {
+        int c = compare(left, right, field);
+        return ascending ? c > 0 : c < 0;
+    }
+}
