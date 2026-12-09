@@ -56,6 +56,10 @@ public class ParkingApp extends javax.swing.JFrame {
         txtSearch = new javax.swing.JTextField();
         btnSearch = new javax.swing.JButton();
         btnShowAll = new javax.swing.JButton();
+        lblSort = new javax.swing.JLabel();
+        cbSortField = new javax.swing.JComboBox<>();
+        cbSortOrder = new javax.swing.JComboBox<>();
+        btnSort = new javax.swing.JButton();
         lblStatus = new javax.swing.JLabel();
         formPanel = new javax.swing.JPanel();
         lblPlate = new javax.swing.JLabel();
@@ -102,6 +106,25 @@ public class ParkingApp extends javax.swing.JFrame {
             }
         });
         searchPanel.add(btnShowAll);
+
+        lblSort.setText("Sort by:");
+        searchPanel.add(lblSort);
+
+        cbSortField.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{
+            VehicleSorter.PLATE, VehicleSorter.OWNER, VehicleSorter.SPOT,
+            VehicleSorter.TYPE, VehicleSorter.ENTRY}));
+        searchPanel.add(cbSortField);
+
+        cbSortOrder.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Ascending", "Descending"}));
+        searchPanel.add(cbSortOrder);
+
+        btnSort.setText("Sort");
+        btnSort.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSortActionPerformed(evt);
+            }
+        });
+        searchPanel.add(btnSort);
 
         lblStatus.setFont(new java.awt.Font("SansSerif", 1, 12));
         lblStatus.setText(" Status: Ready");
@@ -311,6 +334,12 @@ public class ParkingApp extends javax.swing.JFrame {
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {
         refreshTableData(parkingList.toArray());
+    }
+
+    private void btnSortActionPerformed(java.awt.event.ActionEvent evt) {
+        String field = (String) cbSortField.getSelectedItem();
+        boolean ascending = cbSortOrder.getSelectedIndex() == 0;
+        refreshTableData(VehicleSorter.insertionSort(parkingList.toArray(), field, ascending));
     }
 
     private void promptAddNewType() {
@@ -524,6 +553,10 @@ public class ParkingApp extends javax.swing.JFrame {
     private javax.swing.JButton btnHistory;
     private javax.swing.JButton btnSearch;
     private javax.swing.JButton btnShowAll;
+    private javax.swing.JButton btnSort;
+    private javax.swing.JComboBox<String> cbSortField;
+    private javax.swing.JComboBox<String> cbSortOrder;
+    private javax.swing.JLabel lblSort;
     private javax.swing.JComboBox<String> cbType;
     private javax.swing.JPanel formPanel;
     private javax.swing.JLabel lblNotes;
